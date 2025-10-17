@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mystery Solver</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --math-purple: #3a3d5c;
+      --code-blue: #3498db;
+      --neon-accent: #9b59b6;
+      --dark-bg: #2c3e50;
+      --light-bg: #ecf0f1;
+      --glow: 0 0 15px rgba(155, 89, 182, 0.7);
+    }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--math-purple), var(--dark-bg));
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .container {
+      background: rgba(255,255,255,0.08);
+      border-radius: 18px;
+      box-shadow: var(--glow);
+      padding: 2.5rem 2rem;
+      max-width: 480px;
+      text-align: center;
+      position: relative;
+    }
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(45deg, var(--neon-accent), var(--code-blue));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: glowPulse 2s infinite;
+    }
+    @keyframes glowPulse {
+      0%, 100% { text-shadow: 0 0 10px var(--neon-accent), 0 0 20px var(--neon-accent);}
+      50% { text-shadow: 0 0 20px var(--code-blue), 0 0 30px var(--code-blue);}
+    }
+    .clue {
+      font-size: 1.2rem;
+      margin-bottom: 1.8rem;
+      color: #f6e9ff;
+      line-height: 1.5;
+      text-align: left;
+    }
+    select, button {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.1rem;
+      padding: 0.7em 1.2em;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--neon-accent);
+      transition: background 0.3s, box-shadow 0.3s;
+      margin-bottom: 1rem;
+      width: 100%;
+      max-width: 300px;
+      background: linear-gradient(135deg, var(--code-blue), var(--neon-accent));
+      color: white;
+      font-weight: 600;
+    }
+    select:hover, select:focus, button:hover, button:focus {
+      background: linear-gradient(135deg, var(--neon-accent), var(--code-blue));
+      box-shadow: 0 0 20px var(--neon-accent);
+      color: var(--dark-bg);
+    }
+    .feedback {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 1.2rem;
+      min-height: 1.5em;
+      text-shadow: 0 0 8px var(--neon-accent);
+    }
+    .correct {
+      color: #00ffae;
+    }
+    .incorrect {
+      color: #ff4c7d;
+    }
+    .score {
+      margin-top: 2rem;
+      font-size: 1.25rem;
+      color: #00ffae;
+      font-weight: 700;
+      text-shadow: 0 0 10px var(--neon-accent);
+    }
+    .question-number {
+      color: var(--neon-accent);
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main" aria-label="Mystery solver game">
+    <h1>Mystery Solver</h1>
+    <div id="quizArea">
+      <!-- Quiz will render here -->
+    </div>
+    <div id="feedback" class="feedback" aria-live="polite"></div>
+    <div id="score" class="score"></div>
+  </div>
+  <script>
+    const questions = [
+      {
+        clue: `<ul>
+          <li>The crime happened in the <em>ballroom</em>.</li>
+          <li>The weapon was <em>poison</em>.</li>
+          <li>Mr. Cale was seen near the crime scene.</li>
+        </ul>
+        <p>Who is the culprit?</p>`,
+        options: ["Mr. Cale", "Ms. Van Cleave", "Mrs. Sparr", "Mr. Parks"],
+        answer: "Mr. Cale"
+      },
+      {
+        clue: `<ul>
+          <li>The painting was stolen at midnight.</li>
+          <li>Only Ms. Green and Mr. Black had keys.</li>
+          <li>Ms. Green was at a party all night.</li>
+        </ul>
+        <p>Who stole the painting?</p>`,
+        options: ["Ms. Green", "Mr. Black", "Ms. White", "Mr. Blue"],
+        answer: "Mr. Black"
+      },
+      {
+        clue: `<ul>
+          <li>The safe was opened with a code.</li>
+          <li>Only the accountant knew the code.</li>
+          <li>The code was not written anywhere.</li>
+        </ul>
+        <p>Who is the thief?</p>`,
+        options: ["The accountant", "The janitor", "The CEO", "The guard"],
+        answer: "The accountant"
+      },
+      {
+        clue: `<ul>
+          <li>The garden gnome was smashed.</li>
+          <li>There were muddy footprints from the neighbor's yard.</li>
+          <li>The dog was inside all day.</li>
+        </ul>
+        <p>Who broke the gnome?</p>`,
+        options: ["The neighbor", "The dog", "The gardener", "The mailman"],
+        answer: "The neighbor"
+      },
+      {
+        clue: `<ul>
+          <li>The cake was eaten before the party.</li>
+          <li>There were chocolate stains on Tim's shirt.</li>
+          <li>Tim said he wasn't hungry.</li>
+        </ul>
+        <p>Who ate the cake?</p>`,
+        options: ["Tim", "Sara", "Mom", "Dad"],
+        answer: "Tim"
+      },
+      {
+        clue: `<ul>
+          <li>The computer was hacked at 2am.</li>
+          <li>Only Alex and Jamie were online then.</li>
+          <li>Alex was streaming live at that time.</li>
+        </ul>
+        <p>Who is the hacker?</p>`,
+        options: ["Alex", "Jamie", "Morgan", "Taylor"],
+        answer: "Jamie"
+      },
+      {
+        clue: `<ul>
+          <li>The pie disappeared from the windowsill.</li>
+          <li>There were paw prints on the counter.</li>
+          <li>The cat looked very satisfied.</li>
+        </ul>
+        <p>Who took the pie?</p>`,
+        options: ["The cat", "The dog", "The neighbor", "The bird"],
+        answer: "The cat"
+      },
+      {
+        clue: `<ul>
+          <li>The trophy was moved to a higher shelf.</li>
+          <li>Only someone tall could reach it.</li>
+          <li>Dad is the tallest in the house.</li>
+        </ul>
+        <p>Who moved the trophy?</p>`,
+        options: ["Dad", "Mom", "Sister", "Brother"],
+        answer: "Dad"
+      },
+      {
+        clue: `<ul>
+          <li>The window was broken from the outside.</li>
+          <li>A baseball was found in the garden.</li>
+          <li>The neighbor's kids were playing baseball.</li>
+        </ul>
+        <p>Who broke the window?</p>`,
+        options: ["Neighbor's kids", "The dog", "The mailman", "Mom"],
+        answer: "Neighbor's kids"
+      },
+      {
+        clue: `<ul>
+          <li>The lights went out during the storm.</li>
+          <li>Only the fuse box was damaged.</li>
+          <li>Lightning struck the house.</li>
+        </ul>
+        <p>What caused the outage?</p>`,
+        options: ["Lightning", "The dog", "Dad", "The neighbor"],
+        answer: "Lightning"
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let firstTry = true;
+
+    function renderQuestion() {
+      const q = questions[current];
+      document.getElementById('feedback').textContent = '';
+      let html = `<span class="question-number">Question ${current + 1} of ${questions.length}</span>
+        <div class="clue">${q.clue}</div>
+        <select id="suspect" aria-label="Select your answer">
+          <option value="" disabled selected>Choose an answer</option>
+          ${q.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+        </select>
+        <button onclick="submitAnswer()">Submit</button>
+      `;
+      document.getElementById('quizArea').innerHTML = html;
+    }
+
+    function submitAnswer() {
+      const suspect = document.getElementById('suspect').value;
+      const feedback = document.getElementById('feedback');
+      if (!suspect) {
+        feedback.textContent = 'Please select an answer before submitting.';
+        feedback.className = 'feedback incorrect';
+        return;
+      }
+      if (suspect === questions[current].answer) {
+        if (firstTry) score++;
+        feedback.textContent = '🎉 Correct!';
+        feedback.className = 'feedback correct';
+        setTimeout(() => {
+          current++;
+          firstTry = true;
+          if (current < questions.length) {
+            renderQuestion();
+          } else {
+            showScore();
+          }
+        }, 800);
+      } else {
+        feedback.textContent = `❌ Sorry, that's not correct. Try again!`;
+        feedback.className = 'feedback incorrect';
+        firstTry = false;
+      }
+    }
+
+    function showScore() {
+      document.getElementById('quizArea').innerHTML = '';
+      document.getElementById('feedback').textContent = '';
+      document.getElementById('score').textContent =
+        `You got ${score} out of ${questions.length} correct on your first try!`;
+    }
+
+    // Initialize
+    renderQuestion();
+  </script>
+</body>
+</html>
